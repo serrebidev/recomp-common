@@ -9,6 +9,10 @@ a minor version. A port's copy only changes when it runs `tools/sync-common.sh`.
   Host row, those of the matches on the network and the one last joined stay off the screen, which players stream. Show IP
   addresses, off at first, brings them back: a switch of the launcher's with the online settings, or, where a port names
   its own feature in `address_feature`, that one for the launcher and the game both.
+- **The player's own pictures beside the game** (`src/own_pictures.h`, `.cpp`, `.cmake`, new; SDL 3): left, right and split,
+  each a PNG, JPEG, BMP or GIF, found whatever the case of the name, read from a folder with any letters in its name on
+  Windows too, and the reason in a notice when one is there and not shown (another kind of file, another name, or for the
+  other mode). Shared by the ports' Side art. The notices are in the catalogs in Portuguese, Spanish and Korean.
 - **Launcher: a Developer filter** (`CollectionGame::developer`, `LAUNCHER_CATALOG` in `launcher.cmake`): Filter & Sort has a
   row with a pill for each developer of two games or more, A to Z, and Other for the rest; a game made by two is under
   both. The names are those of the games' catalog entries (`games/<id>/game.toml`): a port sets `LAUNCHER_CATALOG` to that

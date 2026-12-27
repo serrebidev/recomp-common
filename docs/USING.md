@@ -379,6 +379,14 @@ With every feature off (the `pure` preset, or no file) a game must run exactly a
 picture: `Given()` lists the cover files the launcher told the game of (`RECOMP_COVERS`), the one the Library shows
 first. None when the game was started on its own or no cover was downloaded; the game never downloads one.
 
+## The player's own pictures beside the game
+
+`own_pictures.h` (namespace `recomp::pictures`, SDL 3) is for a port whose Side art shows the player's own `left`, `right` and
+`split` from a folder of the game's. `Own(folder, "left")` finds one, `Load` reads it (PNG, JPEG, BMP, GIF), `Stamp` tells when
+the folder has changed, and `Trouble(folder, split, shown)` says why a picture there is not shown. Read every picture with
+`Load`, covers too: a path's `string()` is not the UTF-8 SDL takes on Windows. Compile `own_pictures.cpp`, include
+`own_pictures.cmake` and call `recomp_own_pictures(<target>)`, which gives it stb_image, downloaded as the launcher's is.
+
 ## The player's own shader presets
 
 `own_shaders.h` (namespace `recomp::shaders`, header only) is for a port whose Shader feature draws through RetroArch's
