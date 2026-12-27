@@ -29,6 +29,16 @@ jobs:
           g++ -std=c++17 -O2 -Wall -Wextra -DRECOMP_WINHTTP=1 tests/winhttp_test.cpp -o winhttp_test.exe -static -lwinhttp
           ./winhttp_test.exe
           g++ -std=c++17 -O2 -Wall -Wextra -Isrc -DRECOMP_WINHTTP=1 -c launcher/src/run_program.cpp -o run_program.o
+      - name: The player's own pictures, in a folder with letters no code page has all of
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 -o sdl.tar.gz https://github.com/libsdl-org/SDL/releases/download/release-3.4.16/SDL3-devel-3.4.16-mingw.tar.gz
+          curl -fsSL --retry 3 -o stb.tar.gz https://github.com/nothings/stb/archive/21866938dc8288aec83f31bb02e655a0d3847cd7.tar.gz
+          mkdir stb && tar -xzf stb.tar.gz -C stb --strip-components=1 && tar -xzf sdl.tar.gz
+          sdl=SDL3-3.4.16/x86_64-w64-mingw32
+          g++ -std=c++20 -O2 -Wall -Wextra -Isrc -isystem stb -isystem $sdl/include tests/own_pictures_test.cpp -o own_pictures_test.exe -static-libgcc -static-libstdc++ -L$sdl/lib -lSDL3
+          cp $sdl/bin/SDL3.dll .
+          ./own_pictures_test.exe
 
   test:
     strategy:

@@ -158,6 +158,12 @@ $(B)/developers_test: tests/developers_test.cpp launcher/src/developers.h
 $(B)/covers_test: tests/covers_test.cpp src/game_covers.h launcher/src/covers.cpp launcher/src/covers.h launcher/src/run_program.cpp
 	@mkdir -p $(B)
 	$(CXX) $(CXXFLAGS) -fsanitize=address,undefined tests/covers_test.cpp launcher/src/run_program.cpp -o $@
+# The player's own pictures (own_pictures.h), with SDL 3 and stb, which the launcher's build downloads; CI runs it
+STB ?= $(B)/launcher/_deps/stb-src
+own-pictures-test:
+	@mkdir -p $(B)
+	$(CXX) $(CXXFLAGS) -std=c++20 -fsanitize=address,undefined -isystem $(STB) $(shell pkg-config --cflags sdl3) tests/own_pictures_test.cpp $(shell pkg-config --libs sdl3) -o $(B)/own_pictures_test
+	@$(B)/own_pictures_test
 $(B)/layout_test: tests/layout_test.cpp src/menu_layout.h src/menu.cpp src/menu.h
 	@mkdir -p $(B)
 	$(CXX) $(CXXFLAGS) -fsanitize=address,undefined tests/layout_test.cpp src/menu.cpp -o $@
