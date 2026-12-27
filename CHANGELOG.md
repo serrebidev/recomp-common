@@ -5,6 +5,10 @@ a minor version. A port's copy only changes when it runs `tools/sync-common.sh`.
 
 ## Unreleased
 
+- **Launcher: no IP address is shown unless the player asks** (`Online::address_feature`): this machine's address on the
+  Host row, those of the matches on the network and the one last joined stay off the screen, which players stream. Show IP
+  addresses, off at first, brings them back: a switch of the launcher's with the online settings, or, where a port names
+  its own feature in `address_feature`, that one for the launcher and the game both.
 - **Launcher: a Developer filter** (`CollectionGame::developer`, `LAUNCHER_CATALOG` in `launcher.cmake`): Filter & Sort has a
   row with a pill for each developer of two games or more, A to Z, and Other for the rest; a game made by two is under
   both. The names are those of the games' catalog entries (`games/<id>/game.toml`): a port sets `LAUNCHER_CATALOG` to that
