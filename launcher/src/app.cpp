@@ -39,6 +39,7 @@
 #include "report.h"
 #include "run_program.h"
 #include "countries.h"
+#include "developers.h"
 #include "covers.h"
 #include "flags.h"
 #include "startup.h"
@@ -264,7 +265,7 @@ const launcher::Description& the_description() {
 // Who a game is, as the launcher keeps it: a port's one game, or one of a collection's.
 struct Target {
     const launcher::Description* about = nullptr;
-    std::string id, name, folder_name, exe, genre, series, released, added, hardware, orientation, mod_of, file_section = "game", video_section = "video"; // (folder_name: its folder's, a collection's game's)
+    std::string id, name, folder_name, exe, genre, series, released, added, hardware, orientation, developer, mod_of, file_section = "game", video_section = "video"; // (folder_name: its folder's, a collection's game's)
     bool version = false;
     std::string mod_author, mod_url;
     std::string cover_name;  // (CollectionGame::cover_name, or "")
@@ -275,6 +276,19 @@ struct Target {
 // A collection's game's folder, inside the collection's own (folders.h; one from before it was is moved in, once)
 std::filesystem::path collection_game_folder(const std::string& name) {
     return recomp::CollectionGameFolder(player_folder(LAUNCHER_GAME_NAME, LAUNCHER_HOME_ENV), name);
+}
+
+// Who made a game, by its catalog entry (LAUNCHER_CATALOG, launcher.cmake), or ""
+std::string catalog_developer([[maybe_unused]] const std::string& id) {
+#ifdef LAUNCHER_CATALOG
+    static const std::map<std::string, std::string> kDevelopers = {
+#include "catalog_developers.inc"
+    };
+    if (const auto found = kDevelopers.find(id); found != kDevelopers.end()) {
+        return found->second;
+    }
+#endif
+    return "";
 }
 
 std::vector<Target> targets() {
@@ -296,6 +310,7 @@ std::vector<Target> targets() {
             target.added = game.added ? game.added : "";
             target.hardware = game.hardware ? game.hardware : "";
             target.orientation = game.orientation ? game.orientation : "";
+            target.developer = game.developer ? game.developer : catalog_developer(target.id);
             target.mod_of = game.mod_of ? game.mod_of : "";
             if (target.mod_of.empty() && game.version_of && *game.version_of) {
                 target.mod_of = game.version_of;  // (a version is kept with its game as a mod is)
@@ -954,6 +969,7 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
         slot->added = target.added;
         slot->hardware = target.hardware;
         slot->orientation = target.orientation;
+        slot->developer = target.developer;
         slot->mod_of = target.mod_of;
         slot->version = target.version;
         slot->mod_author = target.mod_author;
@@ -973,6 +989,9 @@ App::App(SDL_Window* window, const std::function<void()>& waiting)
             if (game->id == slot->mod_of) {
                 slot->series = game->series;
                 slot->genre = game->genre;
+                if (slot->developer.empty()) {
+                    slot->developer = game->developer;  // (one with no catalog entry of its own)
+                }
                 if (game->mod_of.empty() && slot->base_index == std::string::npos) {
                     slot->base_index = j;
                 }
@@ -10388,7 +10407,7 @@ void App::library_grid(float width) {
 #ifdef LAUNCHER_UPDATE_REPO
         drawer("##update-drawer", Tr("Update"), update_open_, update_news());
 #endif
-        const bool filtering = library_search_[0] != 0 || !library_series_.empty() || !hardware_chosen().empty() || !orientation_chosen().empty() || library_mods_ || library_favorites_;
+        const bool filtering = library_search_[0] != 0 || !library_series_.empty() || !library_developer_.empty() || !hardware_chosen().empty() || !orientation_chosen().empty() || library_mods_ || library_favorites_;
         drawer("##filter-drawer", Tr("Filter & Sort"), filter_open_, filtering && !filter_open_);
         line_y += px(28 + 10);
 #ifdef LAUNCHER_UPDATE_REPO
@@ -10412,6 +10431,7 @@ void App::library_grid(float width) {
             if (pill("##reset", Tr("Reset filters"), false, -1, true)) {
                 library_search_[0] = 0;
                 library_series_.clear();
+                library_developer_.clear();
                 library_mods_ = false;
                 library_favorites_ = false;
                 prefs_.set("games", "hardware", "");
@@ -10534,6 +10554,37 @@ void App::library_grid(float width) {
             } else if (library_series_ == kOtherSeries) {
                 library_series_.clear();
             }
+            // Developer: a pill for each one two or more games are by, one at a time, and Other for the rest
+            {
+                std::vector<std::string> made;
+                for (size_t which : order_) {
+                    if (slots_[which]->has_program() && mod_base(which) == std::string::npos) {
+                        made.push_back(slots_[which]->developer);
+                    }
+                }
+                const recomp::developers::Pills makers = recomp::developers::PillsFor(made);
+                listed_developers_ = makers.names;
+                if (library_developer_ == kOtherSeries ? !makers.other
+                                                       : std::find(makers.names.begin(), makers.names.end(), library_developer_) == makers.names.end()) {
+                    library_developer_.clear();
+                }
+                if (!makers.names.empty()) {
+                    heading("DEVELOPER");
+                    if (pill("##all-developers", Tr("All"), library_developer_.empty())) {
+                        library_developer_.clear();
+                    }
+                    for (size_t i = 0; i < makers.names.size(); i++) {
+                        ImGui::PushID(static_cast<int>(i));
+                        if (pill("##developer", makers.names[i], library_developer_ == makers.names[i])) {
+                            library_developer_ = makers.names[i];
+                        }
+                        ImGui::PopID();
+                    }
+                    if (makers.other && pill("##other-developers", Tr("Other"), library_developer_ == kOtherSeries)) {
+                        library_developer_ = kOtherSeries;
+                    }
+                }
+            }
             // Sort: the collection's order (each series together), by name, by when last played;
             // the chosen one pressed again goes the other way (its caret: up ascending, down descending)
             static const char* const kSorts[][2] = {{"", "Series"}, {"name", "Name"}, {"played", "Last played"}, {"released", "Date released"}, {"added", "Date added"}};
@@ -10648,7 +10699,7 @@ void App::library_grid(float width) {
         }
         return;
     }
-    // (the series, or Other, Has mods, and what is typed: the games that are all of them; a folded tile is kept for
+    // (the series, or Other, the developer, Has mods, and what is typed: the games that are all of them; a folded tile is kept for
     // a version or mod of its that the search finds, which its tile then plays)
     search_choice_.clear();
     {
@@ -10664,7 +10715,7 @@ void App::library_grid(float width) {
             const std::string base_name = base == std::string::npos ? std::string() : slots_[base]->name;
             return search.empty() || lower(one.name).find(search) != std::string::npos || lower(one.series).find(search) != std::string::npos ||
                    lower(base_name).find(search) != std::string::npos || lower(one.id).find(search) != std::string::npos ||
-                   lower(one.mod_author).find(search) != std::string::npos;
+                   lower(one.mod_author).find(search) != std::string::npos || lower(one.developer).find(search) != std::string::npos;
         };
         const auto has_mod = [&](size_t which) {
             const std::vector<size_t> others = mods_in_library(which);
@@ -10676,6 +10727,17 @@ void App::library_grid(float width) {
                                        const bool listed = std::find(listed_series_.begin(), listed_series_.end(), one.series) != listed_series_.end();
                                        if (library_series_ == kOtherSeries ? listed : !library_series_.empty() && one.series != library_series_) {
                                            return true;
+                                       }
+                                       if (!library_developer_.empty()) {
+                                           const std::vector<std::string> made = recomp::developers::Split(one.developer);
+                                           const bool by_listed = std::any_of(made.begin(), made.end(), [&](const std::string& name) {
+                                               return library_developer_ == kOtherSeries
+                                                          ? std::find(listed_developers_.begin(), listed_developers_.end(), name) != listed_developers_.end()
+                                                          : name == library_developer_;
+                                           });
+                                           if (by_listed == (library_developer_ == kOtherSeries)) {
+                                               return true;
+                                           }
                                        }
                                        const size_t base = mod_base(which);
                                        if (library_mods_ && (base == std::string::npos ? !has_mod(which) : one.version)) {
