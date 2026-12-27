@@ -71,7 +71,8 @@ is configured and checks its published SHA-256.
   Copyright (c) 2014-2026 Omar Cornut.
 - **stb_image 2.34 (its JPEG reader alone) and stb_image_write 1.19 (its JPEG writer alone):** a cover kept as a JPEG
   read, to be kept as a PNG, and Big Picture's videos written and played (`launcher/src/clips.cpp`); compiled into the
-  launcher. **Public domain (Unlicense)**, or **MIT License**, at the user's choice. Copyright (c) 2017 Sean Barrett.
+  launcher. A port with Side art compiles stb_image's JPEG, BMP and GIF readers into its games too
+  (`src/own_pictures.cmake`). **Public domain (Unlicense)**, or **MIT License**, at the user's choice. Copyright (c) 2017 Sean Barrett.
 - **Inter 4.1 (Regular and SemiBold):** the font, **compiled into the launcher program**.
   **SIL Open Font License 1.1**. Copyright (c) 2016 The Inter Project Authors.
 
