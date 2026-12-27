@@ -5,6 +5,10 @@ a minor version. A port's copy only changes when it runs `tools/sync-common.sh`.
 
 ## Unreleased
 
+- **Launcher: no IP address is shown unless the player asks** (`Online::address_feature`): this machine's address on the
+  Host row, those of the matches on the network and the one last joined stay off the screen, which players stream. Show IP
+  addresses, off at first, brings them back: a switch of the launcher's with the online settings, or, where a port names
+  its own feature in `address_feature`, that one for the launcher and the game both.
 - **The player's own pictures beside the game** (`src/own_pictures.h`, `.cpp`, `.cmake`, new; SDL 3): left, right and split,
   each a PNG, JPEG, BMP or GIF, found whatever the case of the name, read from a folder with any letters in its name on
   Windows too, and the reason in a notice when one is there and not shown (another kind of file, another name, or for the
