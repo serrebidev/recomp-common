@@ -9,6 +9,7 @@ a minor version. A port's copy only changes when it runs `tools/sync-common.sh`.
   row with a pill for each developer of two games or more, A to Z, and Other for the rest; a game made by two is under
   both. The names are those of the games' catalog entries (`games/<id>/game.toml`): a port sets `LAUNCHER_CATALOG` to that
   folder and gives nothing else. The search finds a game by its developer too.
+  The Library's grid is now in `launcher/src/library.cpp`: `app.cpp` had reached the 512 KB the ports' audits allow a file.
 - **Shader settings the same in every game of a collection** (`src/shader_params.h`): `LoadValues` and `KeepValue` keep them
   in `shader_settings.ini` beside `launcher.ini`, not in each game's `settings.ini`. What a game had kept for a shader is
   taken the first time. `kParametersPageSharedDescription` says so on the page. A port that calls `Values` and `Keep` keeps
