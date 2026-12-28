@@ -257,6 +257,10 @@ void row_label(const char*) {}
 void announce_focus(bool) {}
 #endif
 
+void describe_item(const char* label) {
+    describe(ImGui::GetItemID(), label);
+}
+
 void begin_frame(float delta) {
 #ifdef LAUNCHER_DBUS
     focus.id = 0;
@@ -453,7 +457,7 @@ bool link(const char* id, const char* label, float value_size) {
     const ImVec2 box = size + ImVec2(px(4), px(6));
     ImGui::PushID(id);
     const bool pressed = ImGui::InvisibleButton("##link", box, ImGuiButtonFlags_EnableNav);
-    describe(ImGui::GetItemID(), Tr(label));
+    describe_item(Tr(label));
     ImGui::PopID();
     const bool hovered = ImGui::IsItemHovered();
     const bool focused = ImGui::IsItemFocused() && focus_shown();
