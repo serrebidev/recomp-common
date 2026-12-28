@@ -215,7 +215,7 @@ static const char* row_name = nullptr;
 static void describe(ImGuiID id, const char* value, const char* state = nullptr) {
     if (!id || id != GImGui->NavId || !focus_shown()) return;
     focus.id = id;
-    focus.words = row_name ? Tr(row_name) : "";
+    focus.words = row_name ? recomp::Tr(row_name) : "";
     for (const char* part : {value, state}) {
         if (!part || !*part || focus.words == part) continue;
         if (!focus.words.empty()) focus.words += ", ";
